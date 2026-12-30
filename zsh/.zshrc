@@ -1,6 +1,6 @@
 # OpenSpec shell completions configuration — fpath only.
 # OPENSPEC:START
-fpath=("/Users/gregho/.oh-my-zsh/custom/completions" $fpath)
+fpath=("$HOME/.oh-my-zsh/custom/completions" $fpath)
 # OPENSPEC:END
 
 # Locale safety for Nerd Font / powerline symbols.
@@ -28,8 +28,10 @@ autoload -Uz compinit
 compinit -C
 
 # Antidote plugin manager.
-source /opt/homebrew/share/antidote/antidote.zsh
-antidote load
+if [ -s /opt/homebrew/share/antidote/antidote.zsh ]; then
+  source /opt/homebrew/share/antidote/antidote.zsh
+  antidote load
+fi
 
 # fzf-tab tuning (after antidote load).
 zstyle ':fzf-tab:complete:cd:*' fzf-preview \
@@ -56,7 +58,9 @@ autoload -Uz add-zsh-hook
 add-zsh-hook precmd _dot_fsh_overrides
 
 # Starship prompt.
-eval "$(starship init zsh)"
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init zsh)"
+fi
 
 # NVM — eager PATH, lazy nvm command.
 # Replicate what `nvm use --silent <default>` does without sourcing nvm.sh
@@ -66,16 +70,26 @@ export NVM_DIR="$HOME/.nvm"
 
 if [ -s "$NVM_DIR/alias/default" ]; then
   _nvm_ver=$(cat "$NVM_DIR/alias/default")
+  _nvm_alias_hops=0
+  while [ -s "$NVM_DIR/alias/$_nvm_ver" ] && [ "$_nvm_alias_hops" -lt 10 ]; do
+	_nvm_ver=$(cat "$NVM_DIR/alias/$_nvm_ver")
+	_nvm_alias_hops=$((_nvm_alias_hops + 1))
+  done
   _nvm_ver="${_nvm_ver#v}"
   _nvm_node_dir="$NVM_DIR/versions/node/v${_nvm_ver}"
-  [ -d "$_nvm_node_dir" ] || _nvm_node_dir=$(ls -d "$NVM_DIR/versions/node/v${_nvm_ver}"* 2>/dev/null | sort -V | tail -1)
+  if [ ! -d "$_nvm_node_dir" ]; then
+	_nvm_matches=("$NVM_DIR/versions/node/v${_nvm_ver}"*(N/))
+	if (( ${#_nvm_matches[@]} )); then
+		_nvm_node_dir=$(printf '%s\n' "${_nvm_matches[@]}" | sort -V | tail -1)
+	fi
+  fi
   if [ -d "$_nvm_node_dir" ]; then
     export PATH="$_nvm_node_dir/bin:$PATH"
     export NVM_BIN="$_nvm_node_dir/bin"
     export MANPATH="$_nvm_node_dir/share/man${MANPATH:+:$MANPATH}"
     hash -r 2>/dev/null
   fi
-  unset _nvm_ver _nvm_node_dir
+  unset _nvm_ver _nvm_alias_hops _nvm_node_dir _nvm_matches
 fi
 
 nvm() {
@@ -119,8 +133,10 @@ export FZF_ALT_C_OPTS="--preview 'tree -C {} | head -200'"
 [ -f "$HOME/GitHub/dotfiles/zsh/ghostty.zsh" ] && . "$HOME/GitHub/dotfiles/zsh/ghostty.zsh"
 
 alias ff='fastfetch'
-eval "$(rbenv init - zsh)"
-fpath=(/Users/gregho/.docker/completions $fpath)
+if command -v rbenv >/dev/null 2>&1; then
+  eval "$(rbenv init - zsh)"
+fi
+fpath=("$HOME/.docker/completions" $fpath)
 
 # bun completions
-[ -s "/Users/gregho/.bun/_bun" ] && source "/Users/gregho/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"

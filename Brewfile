@@ -1,0 +1,18 @@
+# Core CLI dependencies for this dotfiles repository.
+# Install/update with: brew bundle --file="$HOME/GitHub/dotfiles/Brewfile"
+
+brew "stow"
+brew "antidote"
+brew "starship"
+brew "fzf"
+brew "fd"
+brew "tmux"
+brew "neovim"
+brew "lazygit"
+brew "git-delta"
+brew "gh"
+brew "git-lfs"
+brew "eza"
+brew "tree"
+brew "fastfetch"
+brew "ripgrep"

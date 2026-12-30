@@ -1,6 +1,7 @@
 .netrwhist
 .DS_Store
 .nvimlog
+.viminfo
 .worktrees/
 .claude/logs/
 
