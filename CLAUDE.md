@@ -8,30 +8,38 @@ Personal dotfiles for a macOS (ARM) development environment. Each tool owns a di
 
 ## Deployment
 
-Uses GNU Stow. Each top-level directory is a stow package. Most packages map into `$HOME` (so `zsh/.zshrc` → `~/.zshrc`); the `config/` package maps into `~/.config/` (so `config/alacritty/` → `~/.config/alacritty/`). The mapping requires `-t` on every invocation — see warning below.
-
-Stow packages: `bash/`, `config/`, `fzf/`, `git/`, `nvim/`, `shell/` (not stowed — sourced), `tmux/`, `vim/`, `zsh/`
-
-Some files inside a stow package are sourced from the absolute repo path instead of being symlinked to `$HOME` (e.g. `zsh/ghostty.zsh`). These are excluded from stow via `zsh/.stow-local-ignore` so `stow -R zsh` does not create spurious entries in `$HOME`.
+The canonical new-machine entry point is `./bootstrap.sh`. It consumes the
+root `Brewfile`, backs up conflicting targets, deploys the default Stow
+packages, links Neovim and NVM defaults manually, and runs validation.
 
 ```bash
-# Deploy all packages (from repo root). `-t` is REQUIRED — without it
-# stow places symlinks in the parent of the stow dir (~/GitHub/), not $HOME.
 cd ~/GitHub/dotfiles
-stow -t "$HOME"         bash fzf git nvim tmux vim zsh
-stow -t "$HOME/.config" config
+./bootstrap.sh --dry-run
+./bootstrap.sh
+```
 
-# Re-deploy a single package (adopt existing files)
-stow -R -t "$HOME" zsh
+Default Stow packages are `bash/`, `fzf/`, `git/`, `tmux/`, and `zsh/` into
+`$HOME`, plus `config/` into `$HOME/.config`. `shell/` is sourced directly and
+is not stowed. `nvim/` must be linked manually to `~/.config/nvim`; never stow
+it into `$HOME`. The legacy `vim/` package is intentionally omitted from the
+default bootstrap because `coc-settings.json` needs a non-standard target.
+
+For focused manual maintenance:
+
+```bash
+stow -R -t "$HOME"         bash fzf git tmux zsh
+stow -R -t "$HOME/.config" config
 ```
 
 ## Validation
 
 ```bash
-shell/test-shell-startup.sh   # Verify shared-env sourcing, guards, and idempotency
+shell/test-bootstrap.sh       # Brewfile/bootstrap contract and dry-run behavior
+shell/test-shell-startup.sh   # Shared-env sourcing, guards, links, idempotency
+shell/test-terminal-parity.sh # Alacritty/Ghostty font and color parity
 ```
 
-There is no build system, linter, or test framework beyond this script. Run it after any change to shell startup files.
+Run all three after deployment/bootstrap changes.
 
 ## Shell Environment Architecture
 

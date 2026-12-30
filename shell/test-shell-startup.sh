@@ -82,7 +82,35 @@ zsh -f -c "
   [[ \"\${DOTFILES_ENV_SHARED_LOADED:-}\" == \"1\" ]]
 "
 
-printf '5) Validate stow deployment (symlinks in $HOME)...\n'
+printf '5) Validate symbolic NVM default aliases resolve without glob errors...\n'
+nvm_home="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-nvm-alias.XXXXXX")"
+trap 'rm -rf "$nvm_home"' EXIT
+mkdir -p "$nvm_home/.nvm/alias/lts" "$nvm_home/.nvm/versions/node/v24.18.1/bin"
+printf 'lts/*\n' > "$nvm_home/.nvm/alias/default"
+printf 'lts/krypton\n' > "$nvm_home/.nvm/alias/lts/*"
+printf 'v24.18.1\n' > "$nvm_home/.nvm/alias/lts/krypton"
+printf '\n' > "$nvm_home/.zsh_plugins.txt"
+if ! env -u NVM_DIR -u NVM_BIN HOME="$nvm_home" PATH=/usr/bin:/bin \
+  zsh -dfc "source '$ZSHRC'; print -r -- \"\${NVM_BIN:-}\"" \
+  > "$nvm_home/stdout" 2> "$nvm_home/stderr"; then
+  cat "$nvm_home/stderr" >&2
+  echo "Zsh startup failed while resolving symbolic NVM default" >&2
+  exit 1
+fi
+if contains_line "$nvm_home/stderr" 'no matches found'; then
+  cat "$nvm_home/stderr" >&2
+  echo "Symbolic NVM default caused a Zsh glob error" >&2
+  exit 1
+fi
+expected_nvm_bin="$nvm_home/.nvm/versions/node/v24.18.1/bin"
+[[ "$(cat "$nvm_home/stdout")" == "$expected_nvm_bin" ]] || {
+  echo "Symbolic NVM default did not resolve to $expected_nvm_bin" >&2
+  exit 1
+}
+rm -rf "$nvm_home"
+trap - EXIT
+
+printf '6) Validate stow deployment (symlinks in $HOME)...\n'
 check_symlink() {
   local target="$1"
   local hint="$2"

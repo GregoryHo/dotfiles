@@ -113,30 +113,52 @@ config file. Stowing it would create `~/.env.shared.sh`, which is misleading.
 
 ## Commands
 
+The supported new-machine entry point is the repository bootstrap. It installs
+all formulas from `Brewfile`, backs up conflicts, runs Stow with the correct
+targets, creates the manual links, sets up NVM/Node when needed, and validates
+the result.
+
 ```bash
-# Deploy all stow packages (from repo root). `config` needs a different
-# target from the rest because XDG configs live in ~/.config, not ~.
-stow -t "$HOME"         bash fzf git tmux vim zsh
-stow -t "$HOME/.config" config
+# Preview without side effects
+./bootstrap.sh --dry-run
 
-# Re-deploy a single package (unstow + stow, fixes stale symlinks)
-stow -t "$HOME" -R zsh
-stow -t "$HOME/.config" -R config
+# Complete installation
+./bootstrap.sh
+```
 
-# Dry run (preview what would be symlinked)
-stow -t "$HOME" -n -v zsh
+Manual deployment remains available for focused maintenance:
 
-# Manual symlinks (not stow-managed)
+```bash
+# Deploy default Stow packages. `config` needs a different target because XDG
+# configs live in ~/.config, not ~.
+stow -R -t "$HOME"         bash fzf git tmux zsh
+stow -R -t "$HOME/.config" config
+
+# Re-deploy a single package
+stow -R -t "$HOME" zsh
+
+# Dry run a single package
+stow -n -v -t "$HOME" zsh
+
+# Manual symlinks (not Stow-managed)
 ln -s ~/GitHub/dotfiles/nvim ~/.config/nvim
 ln -s ~/GitHub/dotfiles/nvm-default-packages ~/.nvm/default-packages
 ```
+
+The default bootstrap intentionally does not deploy the legacy `vim/` package:
+its `coc-settings.json` needs the non-standard target
+`~/.vim/coc-settings.json`. Neovim is deployed only through the manual
+`~/.config/nvim` directory link, never with `stow -t "$HOME" nvim`.
 
 ## Key Files
 
 | File | Role |
 |------|------|
-| `bash/`, `zsh/`, etc. | Stow packages (top-level dirs) |
+| `Brewfile` | Declarative Homebrew dependency inventory |
+| `bootstrap.sh` | Idempotent new-machine installation and validation |
+| `bash/`, `fzf/`, `git/`, `tmux/`, `zsh/` | Default `$HOME` Stow packages |
 | `config/` | XDG configs → `~/.config/` |
+| `nvim/` | Manual directory link → `~/.config/nvim` |
 | `shell/` | Sourced-only shared env (not stowed) |
 
 ## See Also
