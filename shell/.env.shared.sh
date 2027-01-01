@@ -62,6 +62,9 @@ export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
 [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
+# Machine-only env overrides (lives in $HOME, NOT in repo), e.g. unset the mirrors above
+[ -f "$HOME/.env.shared.local" ] && . "$HOME/.env.shared.local"
+
 # Deduplicate PATH (keeps first occurrence, preserves order).
 # Needed because child shells inherit PATH then re-prepend above entries.
 PATH="$(printf '%s' "$PATH" | awk -v RS=: -v ORS=: '!seen[$0]++')"

@@ -44,12 +44,15 @@ Tool     Base (tracked)             Override                      Tracked?  Load
 ─────    ──────────────             ────────                      ────────  ─────────────────
 Zsh      zsh/.zshrc                 zsh/.zshrc.local              YES       source at end of .zshrc
 Zsh      zsh/.zshrc.local           ~/.zsh-machine.sh             NO        source at top of .zshrc.local
+Zsh      zsh/.zprofile              ~/.zprofile.local             NO        source at end of .zprofile
 Bash     bash/.bash_profile         ~/.bash_profile.local         NO        source at end of .bash_profile
 Vim      vim/.vimrc                 vim/.vimrc.local              YES       source at end of .vimrc
 Vim      vim/.vimrc.bundles         vim/.vimrc.bundles.local      YES       source at end of .vimrc.bundles
 Tmux     tmux/.tmux.conf.local      (is the local override)       YES       Oh My Tmux sources it
 Git      git/.gitconfig             ~/.gitconfig.local            NO        [include] directive
+Git      git/.gitconfig-github      ~/.gitconfig-github.local     NO        [include] directive
 Shell    shell/.env.shared.sh       $HOME/.local/bin/env          NO        source (guarded)
+Shell    shell/.env.shared.sh       ~/.env.shared.local           NO        source (guarded)
 ```
 
 **Important distinction**: Some `.local` files are tracked in this repo (they

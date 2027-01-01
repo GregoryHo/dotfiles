@@ -24,7 +24,7 @@ alias mvim='nvim'
 # EDITOR/VISUAL/GIT_EDITOR live in shell/.env.shared.sh (shared by zsh + bash)
 alias rm='echo "Foce add option -i. (**Warning** addtional -f will override this)";rm -i'
 # alias python=~/.pyenv/versions/2.7.18/bin/python  # Commented for ARM migration
-
+(( ! ${+functions[dot_machine_overrides]} )) || dot_machine_overrides  # from ~/.zsh-machine.sh; before functions below expand aliases
 # Open file with sublime text
 # fsubl() {
 #  local out file key
@@ -1700,3 +1700,6 @@ _dot_cc_ctx() {  # $1 = mode 名;其餘參數原樣轉給 claude
 cc-dev()      { _dot_cc_ctx dev "$@"; }
 cc-research() { _dot_cc_ctx research "$@"; }
 cc-review()   { _dot_cc_ctx review "$@"; }
+
+# Again, now that every function above is defined
+(( ! ${+functions[dot_machine_overrides]} )) || dot_machine_overrides
