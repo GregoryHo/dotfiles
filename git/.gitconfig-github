@@ -11,3 +11,7 @@
 
 [commit]
 	gpgsign = true
+
+# Machine-only overrides, e.g. a different signing key. Missing file is ignored.
+[include]
+	path = ~/.gitconfig-github.local

@@ -70,6 +70,21 @@ DOT_PROJECT_ROOTS=("$HOME/GitHub" "$HOME/Workspace/<work-area>")
 export WORK_API_TOKEN="..."
 ```
 
+To turn off a shared alias or function on one machine, define
+`dot_machine_overrides` in `~/.zsh-machine.sh`. `.zshrc.local` calls it right
+after the aliases and again at the end of the file, so it must be safe to run
+twice:
+
+```zsh
+dot_machine_overrides() {
+  unalias rm 2>/dev/null
+  (( ! ${+functions[claude]} )) || unset -f claude
+}
+```
+
+Shared exports are overridden in `~/.env.shared.local` (for example
+`unset HOMEBREW_API_DOMAIN`), and login-only settings in `~/.zprofile.local`.
+
 If you find yourself about to commit a machine-specific path or value into
 `zsh/.zshrc.local`, stop — extract it to `~/.zsh-machine.sh` instead, and
 keep only the **default** (or a sentinel like `[[ -z $VAR ]] && VAR=...`)

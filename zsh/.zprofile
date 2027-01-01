@@ -3,3 +3,6 @@
 
 # OrbStack: command-line tools and integration
 [ -f "$HOME/.orbstack/shell/init.zsh" ] && . "$HOME/.orbstack/shell/init.zsh"
+
+# Machine-only login settings (lives in $HOME, NOT in repo)
+[ -f "$HOME/.zprofile.local" ] && . "$HOME/.zprofile.local"

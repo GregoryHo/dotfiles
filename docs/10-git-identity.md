@@ -26,12 +26,17 @@ git/.gitconfig
 │        │ [user]                            │
 │        │   name = GregoryHo               │
 │        │   email = greghojob@gmail.com    │
-│        │   signingkey = ~/.ssh/github.pub │
+│        │   signingkey = ~/.ssh/github-greg.pub │
 │        │ [gpg]                            │
 │        │   format = ssh                   │
 │        │ [commit]                         │
 │        │   gpgsign = true                 │
+│        │ [include]                        │
+│        │   path = ~/.gitconfig-github.local │  ◀── NOT IN REPO (optional)
 │        └──────────────────────────────────┘
+│
+├── [includeIf "gitdir:~/Workspaces/greg/"]
+│   └──▶ ~/.gitconfig-ghcore        ◀── NOT IN REPO (optional)
 │
 ├── [include]
 │   └──▶ ~/.gitconfig.local         ◀── GITIGNORED
@@ -89,6 +94,33 @@ All commits are signed with SSH keys:
 This uses SSH keys (not GPG) for signing — simpler setup, same `Verified` badge
 on GitHub.
 
+### Machine-Specific Signing Key
+
+`git/.gitconfig-github` keeps the shared signing key (`~/.ssh/github-greg.pub`).
+On a machine that signs with another key, do not edit the tracked file. Create
+`~/.gitconfig-github.local` instead:
+
+```ini
+[user]
+    signingkey = ~/.ssh/id_ed25519.pub
+```
+
+It is included at the end of `git/.gitconfig-github`, so it wins. It cannot go in
+`~/.gitconfig.local`: a value there would also apply outside `~/GitHub/`.
+
+### Local-Only Identity: `~/.gitconfig-ghcore`
+
+`git/.gitconfig` routes repos under `~/Workspaces/greg/` to
+`~/.gitconfig-ghcore`. That file is machine-local and **not in this repo**, so
+`bootstrap.sh` does not create it. Git silently ignores a missing include, so
+machines without the file are unaffected.
+
+Check what a repo actually uses:
+
+```bash
+git config --show-origin --get user.signingkey
+```
+
 ### Delta Pager
 
 Git diffs use [delta](https://github.com/dandavella/delta) for syntax-highlighted output:
@@ -128,6 +160,8 @@ to ripgrep's default output style.
 | `git/.gitconfig` | Base config with delta, grep, includeIf routing |
 | `git/.gitconfig-github` | Public GitHub identity (tracked) |
 | `~/.gitconfig.local` | Private work identity routing (gitignored) |
+| `~/.gitconfig-github.local` | This machine's GitHub overrides, e.g. signing key (not in repo) |
+| `~/.gitconfig-ghcore` | Identity for `~/Workspaces/greg/` (not in repo) |
 
 ## See Also
 
